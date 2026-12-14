@@ -1,0 +1,17 @@
+{
+  "name": "ものさしカメラ - ARで長さ・広さをはかる",
+  "short_name": "ものさしカメラ",
+  "description": "カメラを向けてタップするだけ。長さ・高さ・広さ（畳・坪）・体積・角度をはかれます。",
+  "lang": "ja",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F6F3EC",
+  "theme_color": "#1F2B44",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ものさしカメラ</title>
+<meta name="description" content="スマホのカメラを向けて、長さ・高さ・広さ・体積・角度をはかる。畳・坪でも表示。">
+<meta name="theme-color" content="#1F2B44">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<main id="home">
+  <header class="hero">
+    <img class="logo" src="icons/icon-192.png" alt="" width="64" height="64">
+    <h1>ものさしカメラ</h1>
+    <p class="lead">カメラを向けて、タップするだけ。<br>長さ・高さ・広さ・体積をはかれます。</p>
+    <button id="start" class="primary" disabled>はかる</button>
+    <p id="support" class="support">この端末で使えるか確かめています…</p>
+  </header>
+
+  <section class="card">
+    <h2>単位</h2>
+    <div id="units" class="seg" role="radiogroup" aria-label="長さの単位"></div>
+    <p class="note">広さは m² に「畳」「坪」をそえて、箱は「L（リットル）」でも出します。</p>
+  </section>
+
+  <section class="card">
+    <div class="row-head">
+      <h2>記録</h2>
+      <span id="rec-count" class="muted"></span>
+    </div>
+    <ul id="records" class="records"></ul>
+    <p id="rec-empty" class="note">はかった結果は「保存」すると、ここに残ります。メモもつけられます。</p>
+  </section>
+
+  <section class="card">
+    <h2>上手にはかるコツ</h2>
+    <ul class="tips">
+      <li>はじめに、スマホをゆっくり左右に動かして床や机を映すと、面を見つけやすくなります。</li>
+      <li>白い壁・ガラス・まっ黒な床は苦手です。明るい場所で、模様のある面を映してください。</li>
+      <li>点は画面のまん中の丸に置かれます。画面のどこをタップしても大丈夫です。</li>
+      <li>誤差は 1〜2cm ほどあります。家具を買う前の目安にどうぞ。</li>
+    </ul>
+  </section>
+
+  <footer class="foot">余白工房</footer>
+</main>
+
+<!-- AR 中に画面に重ねるもの -->
+<div id="ar" hidden>
+  <canvas id="overlay"></canvas>
+
+  <div class="ar-top ui">
+    <button id="exit" class="chip">✕ おわる</button>
+    <button id="unit" class="chip">cm</button>
+  </div>
+
+  <p id="guide" class="guide"></p>
+
+  <div id="result" class="result ui" hidden>
+    <div class="r-title" id="r-title"></div>
+    <div class="r-main" id="r-main"></div>
+    <div class="r-sub" id="r-sub"></div>
+    <div class="r-detail" id="r-detail"></div>
+    <div class="r-btns">
+      <button id="save" class="chip strong">保存</button>
+      <button id="again" class="chip">つづけてはかる</button>
+    </div>
+  </div>
+
+  <div class="ar-bottom ui">
+    <div class="actions">
+      <button id="undo" class="round" aria-label="ひとつ戻す">↶<small>戻す</small></button>
+      <button id="place" class="place" aria-label="ここに点を置く">＋</button>
+      <button id="close" class="round" aria-label="図形を閉じる" hidden>◯<small>閉じる</small></button>
+      <button id="clear" class="round" aria-label="ぜんぶ消す">🗑<small>消す</small></button>
+    </div>
+    <div id="modes" class="modes" role="tablist"></div>
+  </div>
+
+  <div id="toast" class="toast" hidden></div>
+</div>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
