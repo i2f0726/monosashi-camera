@@ -8,7 +8,7 @@ const MODES = {
   dist:   { name: '距離', guide: ['はかりはじめの位置に丸を合わせて、タップ', 'おわりの位置でタップ'] },
   height: { name: '高さ', guide: ['ものの下（床）に丸を合わせて、タップ', 'スマホを上へ向けて、てっぺんでタップ'] },
   area:   { name: '広さ', guide: ['角に丸を合わせて、タップ', '次の角でタップ', '次の角でタップ。最初の点に戻ると完成'] },
-  box:    { name: '箱',   guide: ['底の角でタップ', '底の となりの角でタップ', '奥行きの位置でタップ', 'スマホを上へ向けて、上の面でタップ'] },
+  box:    { name: '箱',   guide: ['底の角でタップ', '底の となりの角でタップ', '奥行きの位置でタップ', 'スマホを上へ向けて、箱のてっぺんでタップ'] },
   angle:  { name: '角度', guide: ['1つめの点でタップ', '角の頂点でタップ', 'もう1つの点でタップ'] },
 };
 const NEED_HIT = { dist: [0, 1], height: [0], area: 'all', box: [0, 1, 2], angle: [0, 1, 2] };
@@ -23,6 +23,7 @@ let shapes = [];           // できあがった図形 { mode, pts, closed }
 let lastShape = null;      // 結果カードに出している図形
 let saved = false;
 let cursor = null, snapFirst = false, hasHit = false, hitNormal = [0, 1, 0];
+let everFound = false;     // この回で床や机が一度でも見つかったか
 
 /* ---- WebXR ---- */
 let session = null, refSpace = null, hitSource = null, gl = null;
@@ -135,7 +136,7 @@ async function startAR() {
   }
   session.addEventListener('select', place);
   if (!session.domOverlayState) toast('この端末は画面の重ね表示に対応していません');
-  pts = []; shapes = []; lastShape = null;
+  pts = []; shapes = []; lastShape = null; everFound = false;
   showResult(null);
   setMode(mode);
   session.requestAnimationFrame(onFrame);
@@ -177,6 +178,7 @@ function onFrame(t, frame) {
     }
   }
   hasHit = !!hit;
+  if (hit && !everFound) { everFound = true; toast('床や机が見つかりました。白い丸を合わせてタップ'); navigator.vibrate?.(15); }
   cursor = computeCursor(hit);
   draw();
   updateGuide();
@@ -213,7 +215,7 @@ function computeCursor(hit) {
 /* ====================== 点を置く ====================== */
 function place() {
   if (!session) return;
-  if (!cursor) { toast(verticalPhase() ? 'スマホを少し上下に動かしてください' : 'まだ面を見つけていません'); return; }
+  if (!cursor) { toast(verticalPhase() ? 'スマホを少し上下に動かしてください' : 'まだ床や机が見つかっていません'); return; }
   navigator.vibrate?.(15);
   if (pts.length === 0) showResult(null);
   const c = cursor.slice();
@@ -268,7 +270,7 @@ function updateGuide() {
   else {
     const g = MODES[mode].guide;
     text = g[Math.min(pts.length, g.length - 1)];
-    if (!verticalPhase() && !hasHit) text = 'スマホをゆっくり左右に動かして、床や机を映してください';
+    if (!verticalPhase() && !hasHit) text = '床や机を探しています。スマホをゆっくり左右に動かしてください';
   }
   const el = $('#guide');
   if (el.textContent !== text) el.textContent = text;
@@ -487,7 +489,7 @@ function draw() {
     if (verticalPhase()) dot(cursor, 7, 'rgba(255,122,69,.9)', '#fff');
     else drawReticle(cursor, snapFirst ? [0, 1, 0] : hitNormal, snapFirst);
   }
-  // 画面のまん中の小さな十字（面が見つからない時の目印）
+  // 画面のまん中の小さな十字（床や机が見つからない時の目印）
   if (!cursor) {
     const cx = W / 2, cy = H / 2, k = 10 * dpr;
     ctx.strokeStyle = 'rgba(255,255,255,.8)'; ctx.lineWidth = 2 * dpr;
